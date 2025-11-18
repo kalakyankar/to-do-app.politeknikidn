@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouDo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #777C6D;
+            --secondary: #B7B89F;
+            --accent: #CBCBCB;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --success: #4cc9f0;
+            --danger: #e63946;
+            --warning: #B7B89F;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #CBCBCB 0%, #B7B89F 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        
+        .logo i {
+            font-size: 2.5rem;
+            margin-right: 15px;
+            color: var(--accent);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .date-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .todo-stats {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        main {
+            padding: 30px;
+        }
+        
+        .input-section {
+            display: flex;
+            margin-bottom: 30px;
+            gap: 10px;
+        }
+        
+        #todo-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+        
+        #todo-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+        
+        #add-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 0 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        #add-btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+        
+        .filter-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 8px 15px;
+            background: #e9ecef;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .filter-btn:hover:not(.active) {
+            background: #dee2e6;
+        }
+        
+        .todo-list {
+            list-style: none;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .todo-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .todo-list::-webkit-scrollbar-thumb {
+            background: #ced4da;
+            border-radius: 10px;
+        }
+        
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .todo-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .todo-item.completed {
+            opacity: 0.7;
+            border-left-color: var(--gray);
+        }
+        
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+            color: var(--gray);
+        }
+        
+        .todo-checkbox {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .todo-text {
+            flex: 1;
+            font-size: 1.1rem;
+        }
+        
+        .todo-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .todo-actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 5px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .edit-btn {
+            color: var(--primary);
+        }
+        
+        .edit-btn:hover {
+            background: rgba(67, 97, 238, 0.1);
+        }
+        
+        .delete-btn {
+            color: var(--danger);
+        }
+        
+        .delete-btn:hover {
+            background: rgba(230, 57, 70, 0.1);
+        }
+        
+        .priority-high {
+            border-left-color: var(--danger);
+        }
+        
+        .priority-medium {
+            border-left-color: var(--warning);
+        }
+        
+        .priority-low {
+            border-left-color: var(--success);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #dee2e6;
+        }
+        
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        
+        footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: var(--gray);
+            border-top: 1px solid #e9ecef;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            header {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .date-info {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+            
+            .input-section {
+                flex-direction: column;
+            }
+            
+            #add-btn {
+                padding: 15px;
+                margin-top: 10px;
+            }
+        }
+        
+      
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .todo-item {
+            animation: fadeIn 0.3s ease;
+        }
+        
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h2 {
+            color: var(--dark);
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+        }
+        
+        .priority-select {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .priority-option {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .priority-option.active {
+            border-color: var(--primary);
+            background: rgba(67, 97, 238, 0.1);
+        }
+        
+        .priority-high.active {
+            border-color: var(--danger);
+            background: rgba(230, 57, 70, 0.1);
+        }
+        
+        .priority-medium.active {
+            border-color: var(--warning);
+            background: rgba(255, 158, 0, 0.1);
+        }
+        
+        .priority-low.active {
+            border-color: var(--success);
+            background: rgba(76, 201, 240, 0.1);
+        }
+        
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--secondary);
+        }
+        
+        .btn-secondary {
+            background: #e9ecef;
+            color: var(--dark);
+        }
+        
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-tasks"></i>
+                <h1>YouDo</h1>
+            </div>
+            <p>Kelola Tugas Hari Ini</p>
+            
+            <div class="date-info">
+                <div id="current-date">Senin, 1 Januari 2025</div>
+                <div id="current-time">00:00:00</div>
+            </div>
+            
+            <div class="todo-stats">
+                <div class="stat">
+                    <span class="stat-value" id="total-tasks">0</span>
+                    <span class="stat-label">Total Tugas</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value" id="completed-tasks">0</span>
+                    <span class="stat-label">Selesai</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value" id="pending-tasks">0</span>
+                    <span class="stat-label">Belum Selesai</span>
+                </div>
+            </div>
+        </header>
+        
+        <main>
+            <div class="input-section">
+                <input type="text" id="todo-input" placeholder="Tambahkan tugas baru...">
+                <button id="add-btn">
+                    <i class="fas fa-plus"></i> Tambah
+                </button>
+            </div>
+            
+            <div class="filter-section">
+                <button class="filter-btn active" data-filter="all">Semua</button>
+                <button class="filter-btn" data-filter="pending">Belum Selesai</button>
+                <button class="filter-btn" data-filter="completed">Selesai</button>
+                <button class="filter-btn" data-filter="high">Prioritas Tinggi</button>
+            </div>
+            
+            <ul class="todo-list" id="todo-list">
+                
+                <div class="empty-state" id="empty-state">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h3>Tidak ada tugas</h3>
+                    <p>Tambahkan tugas baru untuk memulai</p>
+                </div>
+            </ul>
+        </main>
+        
+        <footer>
+            <p>&copy; 2025 YouDo. Kelola Waktu Pengerjaan Tugas Dengan Mudah.</p>
+        </footer>
+    </div>
+    
+   
+    <div class="modal" id="edit-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Tugas</h2>
+                <button class="close-modal" id="close-modal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="edit-task-input">Tugas</label>
+                <input type="text" id="edit-task-input" class="form-control" placeholder="Masukkan tugas">
+            </div>
+            <div class="form-group">
+                <label>Prioritas</label>
+                <div class="priority-select">
+                    <div class="priority-option priority-high" data-priority="high">Tinggi</div>
+                    <div class="priority-option priority-medium active" data-priority="medium">Sedang</div>
+                    <div class="priority-option priority-low" data-priority="low">Rendah</div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="cancel-edit">Batal</button>
+                <button class="btn btn-primary" id="save-edit">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Elemen DOM
+        const todoInput = document.getElementById('todo-input');
+        const addBtn = document.getElementById('add-btn');
+        const todoList = document.getElementById('todo-list');
+        const emptyState = document.getElementById('empty-state');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const currentDate = document.getElementById('current-date');
+        const currentTime = document.getElementById('current-time');
+        const totalTasks = document.getElementById('total-tasks');
+        const completedTasks = document.getElementById('completed-tasks');
+        const pendingTasks = document.getElementById('pending-tasks');
+        const editModal = document.getElementById('edit-modal');
+        const editTaskInput = document.getElementById('edit-task-input');
+        const closeModal = document.getElementById('close-modal');
+        const cancelEdit = document.getElementById('cancel-edit');
+        const saveEdit = document.getElementById('save-edit');
+        const priorityOptions = document.querySelectorAll('.priority-option');
+        
+        // Variabel state
+        let todos = JSON.parse(localStorage.getItem('todos')) || [];
+        let currentFilter = 'all';
+        let editingTodoId = null;
+        
+        // Format tanggal dan waktu
+        function updateDateTime() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            currentDate.textContent = now.toLocaleDateString('id-ID', options);
+            currentTime.textContent = now.toLocaleTimeString('id-ID');
+        }
+        
+        // Update statistik
+        function updateStats() {
+            const total = todos.length;
+            const completed = todos.filter(todo => todo.completed).length;
+            const pending = total - completed;
+            
+            totalTasks.textContent = total;
+            completedTasks.textContent = completed;
+            pendingTasks.textContent = pending;
+        }
+        
+        // Simpan ke localStorage
+        function saveToLocalStorage() {
+            localStorage.setItem('todos', JSON.stringify(todos));
+            updateStats();
+        }
+        
+        // Buat ID unik
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+        
+        // Tampilkan/menyembunyikan empty state
+        function toggleEmptyState() {
+            if (todos.length === 0) {
+                emptyState.style.display = 'block';
+            } else {
+                emptyState.style.display = 'none';
+            }
+        }
+        
+        // Render daftar todo
+        function renderTodos() {
+            todoList.innerHTML = '';
+            
+            let filteredTodos = todos;
+            
+            if (currentFilter === 'pending') {
+                filteredTodos = todos.filter(todo => !todo.completed);
+            } else if (currentFilter === 'completed') {
+                filteredTodos = todos.filter(todo => todo.completed);
+            } else if (currentFilter === 'high') {
+                filteredTodos = todos.filter(todo => todo.priority === 'high');
+            }
+            
+            if (filteredTodos.length === 0) {
+                const emptyFilter = document.createElement('div');
+                emptyFilter.className = 'empty-state';
+                emptyFilter.innerHTML = `
+                    <i class="fas fa-search"></i>
+                    <h3>Tidak ada tugas</h3>
+                    <p>Tidak ada tugas yang sesuai dengan filter</p>
+                `;
+                todoList.appendChild(emptyFilter);
+                return;
+            }
+            
+            filteredTodos.forEach(todo => {
+                const todoItem = document.createElement('li');
+                todoItem.className = `todo-item ${todo.completed ? 'completed' : ''} priority-${todo.priority}`;
+                todoItem.dataset.id = todo.id;
+                
+                todoItem.innerHTML = `
+                    <input type="checkbox" class="todo-checkbox" ${todo.completed ? 'checked' : ''}>
+                    <span class="todo-text">${todo.text}</span>
+                    <div class="todo-actions">
+                        <button class="edit-btn"><i class="fas fa-edit"></i></button>
+                        <button class="delete-btn"><i class="fas fa-trash"></i></button>
+                    </div>
+                `;
+                
+                todoList.appendChild(todoItem);
+                
+                // Event listeners untuk aksi
+                const checkbox = todoItem.querySelector('.todo-checkbox');
+                const editBtn = todoItem.querySelector('.edit-btn');
+                const deleteBtn = todoItem.querySelector('.delete-btn');
+                
+                checkbox.addEventListener('change', () => toggleTodoComplete(todo.id));
+                editBtn.addEventListener('click', () => openEditModal(todo.id));
+                deleteBtn.addEventListener('click', () => deleteTodo(todo.id));
+            });
+        }
+        
+        // Tambah todo baru
+        function addTodo() {
+            const text = todoInput.value.trim();
+            
+            if (text === '') {
+                alert('Masukkan tugas terlebih dahulu!');
+                return;
+            }
+            
+            const newTodo = {
+                id: generateId(),
+                text: text,
+                completed: false,
+                priority: 'medium',
+                createdAt: new Date().toISOString()
+            };
+            
+            todos.unshift(newTodo);
+            saveToLocalStorage();
+            renderTodos();
+            toggleEmptyState();
+            
+            todoInput.value = '';
+            todoInput.focus();
+        }
+        
+        // Toggle status selesai
+        function toggleTodoComplete(id) {
+            todos = todos.map(todo => {
+                if (todo.id === id) {
+                    return { ...todo, completed: !todo.completed };
+                }
+                return todo;
+            });
+            
+            saveToLocalStorage();
+            renderTodos();
+        }
+        
+        // Hapus todo
+        function deleteTodo(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus tugas ini?')) {
+                todos = todos.filter(todo => todo.id !== id);
+                saveToLocalStorage();
+                renderTodos();
+                toggleEmptyState();
+            }
+        }
+        
+        // Buka modal edit
+        function openEditModal(id) {
+            const todo = todos.find(todo => todo.id === id);
+            if (!todo) return;
+            
+            editingTodoId = id;
+            editTaskInput.value = todo.text;
+            
+            // Set prioritas aktif
+            priorityOptions.forEach(option => {
+                option.classList.remove('active');
+                if (option.dataset.priority === todo.priority) {
+                    option.classList.add('active');
+                }
+            });
+            
+            editModal.style.display = 'flex';
+        }
+        
+        // Simpan perubahan edit
+        function saveEditTodo() {
+            const text = editTaskInput.value.trim();
+            const activePriority = document.querySelector('.priority-option.active').dataset.priority;
+            
+            if (text === '') {
+                alert('Masukkan tugas terlebih dahulu!');
+                return;
+            }
+            
+            todos = todos.map(todo => {
+                if (todo.id === editingTodoId) {
+                    return { ...todo, text: text, priority: activePriority };
+                }
+                return todo;
+            });
+            
+            saveToLocalStorage();
+            renderTodos();
+            closeEditModal();
+        }
+        
+        // Tutup modal edit
+        function closeEditModal() {
+            editModal.style.display = 'none';
+            editingTodoId = null;
+        }
+        
+        // Event Listeners
+        addBtn.addEventListener('click', addTodo);
+        
+        todoInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addTodo();
+            }
+        });
+        
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                renderTodos();
+            });
+        });
+        
+        closeModal.addEventListener('click', closeEditModal);
+        cancelEdit.addEventListener('click', closeEditModal);
+        saveEdit.addEventListener('click', saveEditTodo);
+        
+        priorityOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                priorityOptions.forEach(opt => opt.classList.remove('active'));
+                option.classList.add('active');
+            });
+        });
+        
+        // Tutup modal saat klik di luar konten modal
+        editModal.addEventListener('click', (e) => {
+            if (e.target === editModal) {
+                closeEditModal();
+            }
+        });
+        
+        // Inisialisasi
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+        renderTodos();
+        toggleEmptyState();
+        updateStats();
+    </script>
+</body>
+</html>
